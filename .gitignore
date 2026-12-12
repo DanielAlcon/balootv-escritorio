@@ -1,0 +1,16 @@
+local.properties
+*.jks
+*.keystore
+.gradle/
+build/
+.idea/
+.kotlin/
+
+# Python
+__pycache__/
+
+# libmpv, que baja scripts/mpv.py
+escritorio/recursos-app/
+
+# Lista de orígenes configurable al compilar (opcional)
+origenes.local.txt

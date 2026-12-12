@@ -1,0 +1,1 @@
+Reproductor multimedia de código abierto para Windows. La versión de ordenador de BalooTV, un fork de NuvioTV pensado para ver en castellano.

@@ -15,6 +15,18 @@ case "$(uname -m)" in
   arm64) ARQ=arm64 ;;
   *) echo "Arquitectura no soportada: $(uname -m)"; exit 1 ;;
 esac
+
+# El Mac puede tener Java 25 por defecto (por ejemplo, con SDKMAN), pero Gradle 8.13 necesita Java 21.
+# Fuerza el JDK 21 instalado para que no falle con una excepción cuyo único mensaje es "25.0.5.1".
+JAVA_21="$(/usr/libexec/java_home -v 21 2>/dev/null || true)"
+if [ -z "$JAVA_21" ] || [ ! -x "$JAVA_21/bin/java" ]; then
+  echo "No encuentro Java 21. Instala Temurin 21 y comprueba /usr/libexec/java_home -v 21."
+  exit 1
+fi
+export JAVA_HOME="$JAVA_21"
+export PATH="$JAVA_HOME/bin:$PATH"
+echo "Usando Java 21."
+
 if [ ! -f "escritorio/recursos-app/macos-$ARQ/libbaloovideomac.dylib" ]; then
   echo "Falta el reproductor: ejecuta antes bash scripts/mpv-macos.sh"
   exit 1

@@ -5,6 +5,8 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.window.WindowPlacement
@@ -36,11 +38,15 @@ class PantallaCompleta(private val estado: WindowState, private val ventana: () 
         }
     }
 
-    /** Para `onPreviewKeyEvent` de la ventana: F11 alterna; Esc solo la quita (si no, Esc es «atrás»). */
+    /**
+     * Para `onPreviewKeyEvent` de la ventana: F11 alterna (en el Mac, ⌃⌘F: macOS se queda F11 para enseñar el
+     * escritorio); Esc solo la quita (si no, Esc es «atrás»).
+     */
     fun teclas(e: KeyEvent): Boolean {
         if (e.type != KeyEventType.KeyDown) return false
         return when {
             e.key == Key.F11 -> { alternar(); true }
+            e.key == Key.F && e.isCtrlPressed && e.isMetaPressed -> { alternar(); true }
             e.key == Key.Escape && activa -> { poner(false); true }
             else -> false
         }

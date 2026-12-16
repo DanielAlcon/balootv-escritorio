@@ -4,6 +4,7 @@ import app.balootv.escritorio.datos.AlmacenCifrado
 import app.balootv.escritorio.datos.Carpetas
 import app.balootv.escritorio.datos.Cifrador
 import app.balootv.escritorio.datos.CifradorDpapi
+import app.balootv.escritorio.datos.CifradorLlaveroMac
 import app.balootv.escritorio.datos.Cuenta
 import app.balootv.escritorio.datos.PuntosLocales
 import app.balootv.escritorio.reproductor.BuscadorSiguiente
@@ -53,7 +54,7 @@ import java.util.concurrent.TimeUnit
  */
 open class Aplicacion(
     val carpeta: File = Carpetas.datos(),
-    cifrador: Cifrador = CifradorDpapi(),
+    cifrador: Cifrador = if (Plataforma.esMac) CifradorLlaveroMac() else CifradorDpapi(),
 ) {
     init {
         // Antes que nada del motor: la lista de orígenes configurable al compilar.

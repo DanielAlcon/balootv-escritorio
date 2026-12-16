@@ -53,6 +53,35 @@ val ficheroOrigenes = rootProject.file("origenes.local.txt")
 
 val generadas = layout.buildDirectory.dir("generated/construccion")
 
+/**
+ * Como en el móvil: sin TMDB se puede compilar y probar, pero no se hace un instalador que no pueda cargar el catálogo.
+ * `local.properties` no se sube a Git; cada persona pone su propia API Key o se la da el CI por entorno.
+ */
+val comprobarTmdbParaDistribucion by tasks.registering {
+    doLast {
+        if (propiedad("TMDB_API_KEY").isBlank()) {
+            throw GradleException(
+                "Falta TMDB_API_KEY. Copia local.example.properties a local.properties y pon tu propia API Key v3 de TMDB. " +
+                    "No subas local.properties a Git."
+            )
+        }
+    }
+}
+
+// Compilar, :run y :test siguen funcionando sin claves; cualquier instalador requiere una TMDB_API_KEY.
+val tareasDeDistribucion = setOf(
+    "createDistributable",
+    "packageDistributionForCurrentOS",
+    "packageReleaseDistributionForCurrentOS",
+    "packageDmg",
+    "packageMsi",
+    "notarizeDmg",
+    "notarizeReleaseDmg",
+)
+tasks.configureEach {
+    if (name in tareasDeDistribucion) dependsOn(comprobarTmdbParaDistribucion)
+}
+
 /** Las constantes de la compilación (como el BuildConfig del móvil). */
 val generarConstruccion by tasks.registering {
     val tmdb = propiedad("TMDB_API_KEY")

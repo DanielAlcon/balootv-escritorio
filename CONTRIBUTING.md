@@ -15,10 +15,28 @@ No se aceptan enlaces a contenido ni a servicios que lo proporcionen.
 
 Kotlin y Compose Multiplatform para escritorio. Requisitos: Windows y JDK 21 (en el Mac, mira más abajo).
 
-1. La clave de TMDB y los ids de Trakt y SIMKL (`TMDB_API_KEY`, `TRAKT_CLIENT_ID`, `SIMKL_CLIENT_ID`) van en un
-   `local.properties` en la raíz (ignorado por Git) o como variables de entorno. Pon los tuyos: sin ellos compila
-   igual, pero no carga las fichas. Quien compile pone su propio identificador de app de SIMKL (se crea gratis en
-   simkl.com/settings/developer); sin él, el programa compila y SIMKL sale como «no disponible».
+1. En la raíz del repo, crea tu archivo privado a partir de la plantilla vacía:
+
+   ```bash
+   cp local.example.properties local.properties
+   open -e local.properties
+   ```
+
+   Edita **`local.properties`**, no la plantilla. Está ignorado por Git: compruébalo con
+   `git check-ignore -v local.properties` (debe indicar `.gitignore`). No lo subas, no lo adjuntes a incidencias ni lo
+   compartas.
+
+   Rellena tus propios identificadores de aplicación:
+   - `TMDB_API_KEY`: API Key v3 de tu app en TMDB. Necesaria para crear un instalador `.msi` o `.dmg`. Se puede compilar,
+     probar y ejecutar `:escritorio:run` sin ella, pero los datos del catálogo no cargarán. La tarea de distribución
+     falla expresamente si falta.
+   - `TRAKT_CLIENT_ID`: Client ID de tu app Trakt. Opcional; sin él, Trakt sale como no disponible. El flujo de
+     vinculación usa device code; no hace falta Client Secret.
+   - `SIMKL_CLIENT_ID`: Client ID de tu app SIMKL AUTH V2 «TV, devices & command line». Opcional; sin él, SIMKL sale
+     como no disponible. No hace falta Client Secret.
+
+   Estos son IDs de aplicación, no las cuentas, claves de fuentes ni credenciales de los usuarios. Cada persona vincula
+   su propia cuenta de Trakt/SIMKL dentro de BalooTV. No pongas tokens ni contraseñas en este archivo.
 2. Baja el reproductor y compila:
 
 ```bash

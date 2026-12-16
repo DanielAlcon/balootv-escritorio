@@ -1,5 +1,7 @@
 package app.balootv.escritorio.reproductor
 
+import app.balootv.escritorio.Plataforma
+import app.balootv.escritorio.reproductor.mac.VideoMac
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
@@ -35,25 +37,47 @@ interface LibMpv : Library {
         const val FIN_EOF = 0
         const val FIN_ERROR = 4
 
-        /** Dónde buscar `libmpv-2.dll`: la carpeta del programa instalado, la de desarrollo o la que se diga. */
-        fun carpetas(): List<File> = listOfNotNull(
-            System.getProperty("balootv.mpv.dir")?.let(::File),
-            System.getProperty("compose.application.resources.dir")?.let(::File),
-            System.getProperty("compose.application.resources.dir")?.let { File(it, "windows") },
-            File("recursos-app/windows"),
-            File("escritorio/recursos-app/windows"),
-        )
+        /** En macOS, libmpv; el puente del vídeo (`VideoMac.BIBLIOTECA`) va en la misma carpeta. */
+        const val LIBMPV_MAC = "libmpv.2.dylib"
+
+        /** Dónde buscar libmpv: la carpeta del programa instalado, la de desarrollo o la que se diga. */
+        fun carpetas(): List<File> {
+            val recursos = System.getProperty("compose.application.resources.dir")
+            val sistema = if (Plataforma.esMac) "macos-${Plataforma.arquitectura}" else "windows"
+            return listOfNotNull(
+                System.getProperty("balootv.mpv.dir")?.let(::File),
+                recursos?.let(::File),
+                recursos?.let { File(it, sistema) },
+                File("recursos-app/$sistema"),
+                File("escritorio/recursos-app/$sistema"),
+            )
+        }
 
         @Volatile private var cargada: LibMpv? = null
 
         /** Carga libmpv una vez. Lanza si no está (el programa lo dice en lugar de reproducir). */
-        fun cargar(): LibMpv = cargada ?: synchronized(this) {
-            cargada ?: run {
-                carpetas().filter { File(it, "libmpv-2.dll").exists() }.forEach {
-                    NativeLibrary.addSearchPath("libmpv-2", it.absolutePath)
-                }
-                Native.load("libmpv-2", LibMpv::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
-            }.also { cargada = it }
+        fun cargar(): LibMpv {
+            val lib = cargada ?: synchronized(this) {
+                cargada ?: (if (Plataforma.esMac) cargarMac() else cargarWindows()).also { cargada = it }
+            }
+            // En macOS, antes de cada mpv_create: con los números del sistema en castellano, mpv no se crea.
+            if (Plataforma.esMac) VideoMac.ponerNumerosC()
+            return lib
+        }
+
+        private fun cargarWindows(): LibMpv {
+            carpetas().filter { File(it, "libmpv-2.dll").exists() }.forEach {
+                NativeLibrary.addSearchPath("libmpv-2", it.absolutePath)
+            }
+            return Native.load("libmpv-2", LibMpv::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
+        }
+
+        /** Primero el puente (que trae libmpv de su carpeta) y después libmpv por su ruta: es la misma. */
+        private fun cargarMac(): LibMpv {
+            val carpeta = carpetas().firstOrNull { File(it, LIBMPV_MAC).isFile && File(it, VideoMac.BIBLIOTECA).isFile }
+                ?: error("No está libmpv para macOS (ejecuta scripts/mpv-macos.sh).")
+            VideoMac.cargar(carpeta)
+            return Native.load(File(carpeta, LIBMPV_MAC).absolutePath, LibMpv::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
         }
     }
 }

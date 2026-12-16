@@ -1,13 +1,14 @@
 # Aviso legal y privacidad
 
-Última actualización: 12 de diciembre de 2026.
+Última actualización: 16 de diciembre de 2026.
 
 ## Qué es BalooTV
 
-BalooTV es un proyecto gratuito y de código abierto. Este repositorio es el programa para Windows; hay también una app
-para Android TV, Google TV y Fire TV ([BalooTV para la tele](https://github.com/balootvapp/balootv)) y otra para
-móviles y tablets Android ([BalooTV para móvil](https://github.com/balootvapp/balootv-movil)). Es un reproductor y un
-organizador: enseña fichas de películas y series, recuerda por dónde ibas y reproduce lo que conecta cada usuario.
+BalooTV es un proyecto gratuito y de código abierto. Este repositorio contiene el programa de escritorio para Windows
+y macOS 14 (Sonoma) o posterior, probado en Mac Intel. Apple Silicon aún no está verificado. Hay también una app para
+Android TV, Google TV y Fire TV ([BalooTV para la tele](https://github.com/balootvapp/balootv)) y otra para móviles y
+tablets Android ([BalooTV para móvil](https://github.com/balootvapp/balootv-movil)). Es un reproductor y un organizador:
+enseña fichas de películas y series, recuerda por dónde ibas y reproduce lo que conecta cada usuario.
 
 ## Qué no es
 
@@ -45,9 +46,10 @@ BalooTV está basada en [NuvioTV](https://github.com/NuvioMedia/NuvioTV) y se pu
 En corto: BalooTV no recoge datos tuyos. No hay cuenta de BalooTV, ni anuncios, ni analítica, ni servidores del
 proyecto a los que llegue nada.
 
-**Qué se queda en tu ordenador.** Tus ajustes, por dónde ibas, tu lista y, cifrados para tu usuario de Windows, los
-datos de acceso de lo que conectes y la sesión de Trakt o de SIMKL si la usas. Todo se guarda solo en tu ordenador, en la carpeta
-`%APPDATA%\BalooTV`, y se borra al borrar esa carpeta.
+**Qué se queda en tu ordenador.** Tus ajustes, por dónde ibas, tu lista y los datos de acceso de lo que conectes y la
+sesión de Trakt o de SIMKL si la usas. En Windows se cifran para tu usuario y se guardan en `%APPDATA%\BalooTV`; en
+macOS se cifran con una llave del Llavero y se guardan en `~/Library/Application Support/BalooTV`. Todo se queda en tu
+ordenador y se borra al borrar esa carpeta (y, en macOS, la entrada «BalooTV» del Llavero).
 
 **Con quién habla el programa.** Se conecta directamente, desde tu ordenador, con estos servicios. Como en cualquier conexión,
 cada uno ve tu dirección IP y lo que le pides, y lo trata según su propia política:

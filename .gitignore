@@ -5,6 +5,7 @@ local.properties
 build/
 .idea/
 .kotlin/
+.DS_Store
 
 # Python
 __pycache__/

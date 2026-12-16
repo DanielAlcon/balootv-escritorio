@@ -1,5 +1,8 @@
 ## BalooTV para Windows 1.0.9
 
+Esta nota documenta el instalador Windows original de la versión 1.0.9. La rama de escritorio actual también incluye
+macOS 14 (Sonoma) o posterior, probado en Mac Intel; Apple Silicon aún no está verificado.
+
 BalooTV para Windows: un fork de NuvioTV pensado para ver en castellano. Sencillo, ligero y sin registro.
 
 ### Novedades

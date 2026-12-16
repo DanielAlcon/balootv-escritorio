@@ -11,18 +11,18 @@
 
 <p align="center">
   <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest"><img src="https://img.shields.io/github/v/release/balootvapp/balootv-escritorio?label=versi%C3%B3n&color=1D4A45" alt="Última versión"></a>
-  <img src="https://img.shields.io/badge/para-Windows%2010%20y%2011%20%C2%B7%20macOS%2014%20o%20posterior-1D4A45" alt="Para Windows 10 y 11 y macOS 14 o posterior">
+  <img src="https://img.shields.io/badge/para-Windows%2010%20y%2011%20%C2%B7%20macOS%2014%2B%20Intel-1D4A45" alt="Windows 10 y 11; macOS 14 o posterior en Intel (probado)">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/balootvapp/balootv-escritorio?label=licencia&color=1D4A45" alt="Licencia GPL-3.0"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio.msi"><img src="https://img.shields.io/badge/Descargar-BalooTV--escritorio.msi-C8762E?style=for-the-badge" height="40" alt="Descargar BalooTV-escritorio.msi"></a>
-  <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio-macos-x64.dmg"><img src="https://img.shields.io/badge/Descargar-BalooTV%20para%20Mac-C8762E?style=for-the-badge" height="40" alt="Descargar BalooTV para Mac"></a>
+  <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio-macos-x64.dmg"><img src="https://img.shields.io/badge/Descargar-BalooTV%20para%20Mac%20Intel-C8762E?style=for-the-badge" height="40" alt="Descargar BalooTV para Mac Intel"></a>
 </p>
 
 <p align="center">
   Para Windows 10 u 11 de 64 bits. Se instala solo para tu usuario, sin permisos de administrador.<br>
-  Para Mac con macOS 14 (Sonoma) o posterior, Intel o Apple Silicon.<br>
+  Para Mac Intel con macOS 14 (Sonoma) o posterior (probado en Intel). Apple Silicon aún no está verificado.<br>
   Gratis y de código abierto (GPL-3.0). BalooTV no aloja, guarda ni proporciona contenido.
 </p>
 
@@ -43,8 +43,8 @@
 
 ## Qué necesitas
 
-- Un ordenador con **Windows 10 u 11** de 64 bits, o un **Mac** con **macOS 14 (Sonoma) o posterior**, Intel o Apple
-  Silicon.
+- Un ordenador con **Windows 10 u 11** de 64 bits, o un **Mac Intel** con **macOS 14 (Sonoma) o posterior**. La
+  versión Intel está probada; Apple Silicon aún no está verificado.
 - Opcional: una cuenta de **Trakt** o de **SIMKL** (una a la vez), para guardar tu lista y seguir donde lo dejaste, también en la tele y en el móvil.
 
 ## Instalar
@@ -61,9 +61,9 @@
 
 ### Mac
 
-1. Baja de la [página de versiones](https://github.com/balootvapp/balootv-escritorio/releases/latest) el `.dmg` de tu
-   Mac: `BalooTV-escritorio-macos-x64.dmg` para Intel y `BalooTV-escritorio-macos-arm64.dmg` para Apple Silicon (M1 o
-   posterior). Si la versión no trae el de Apple Silicon, el de Intel también funciona en esos Mac.
+1. En un Mac **Intel** (compatibilidad probada), baja `BalooTV-escritorio-macos-x64.dmg` de la
+   [página de versiones](https://github.com/balootvapp/balootv-escritorio/releases/latest). Hay también un instalador
+   `-arm64.dmg` para Apple Silicon, pero todavía no está verificado; no lo presentamos como compatible.
 2. Ábrelo y arrastra **BalooTV** a **Aplicaciones**.
 3. La primera vez, macOS no lo abre con doble clic, porque **no va firmado con un certificado de Apple**:
    - En macOS 14: en Aplicaciones, haz clic derecho sobre BalooTV › «Abrir» y, en el aviso, «Abrir».

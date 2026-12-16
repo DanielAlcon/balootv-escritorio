@@ -1,14 +1,18 @@
 # Arquitectura del programa de ordenador (Windows y macOS)
 
+Compatibilidad: Windows 10/11 y macOS 14 (Sonoma) o posterior, probado en Mac Intel. Apple Silicon aún no está
+verificado.
+
 `:escritorio` es Compose Desktop sobre JDK 21, paquete `app.balootv.escritorio`. Usa `:cerebro` (Kotlin/JVM puro, el motor
 que comparte con la app del móvil) **sin cambios**. Sin inyección de dependencias: se montan a mano en `Aplicacion.kt`.
 
 Paquetes:
 
-- `datos/`: dónde guarda y cómo. `FicheroJson` (escritura por fichero temporal), `AlmacenCifrado` con DPAPI de Windows
-  (`Cifrador`: solo este usuario de este PC puede descifrar), `Carpetas`, `Ajustes`, `Puntos` (por dónde ibas).
-- `reproductor/`: mpv (`libmpv-2.dll`) cargado con JNA (`Mpv`, `MotorMpv`), el vídeo en su ventana (`VentanaVideo`) y los
-  controles de Compose encima (`PantallaReproductor`), pistas (`PistasMpv`) y `SeguimientoLocal`.
+- `datos/`: dónde guarda y cómo. `FicheroJson` (escritura por fichero temporal), `AlmacenCifrado` con DPAPI en Windows y
+  `CifradorLlaveroMac` (AES-GCM con llave en el Llavero) en macOS, `Carpetas`, `Ajustes`, `Puntos` (por dónde ibas).
+- `reproductor/`: mpv (`libmpv-2.dll` en Windows; `libmpv.2.dylib` y puente OpenGL en macOS), cargado con JNA
+  (`Mpv`, `MotorMpv`); vídeo en su ventana (`VentanaVideo`) y controles Compose encima (`PantallaReproductor`), pistas
+  (`PistasMpv`) y `SeguimientoLocal`.
 - `inicio/`: portado de la tele. Inicio (`FilasInicio`, `RepositorioInicio`), Seguir viendo, Mi lista y el historial
   local. Las filas de Películas, Series y Anime (`Catalogo`, `ConfigCatalogo`, `OpcionesAvanzadas`) viven desde la
   1.0.6 en `:cerebro` (`catalogo/`), compartidas con el móvil. `OpcionesAvanzadas` son las opciones de Catálogo en
@@ -18,10 +22,12 @@ Paquetes:
 - `trakt/`: cliente, vinculación por código, repositorio y `SeguimientoTrakt` (avisos al ver).
 - `episodios/`: Cinemeta, la numeración de las fuentes. `tmdb/`: notas y datos para el motor de fuentes.
 - `ficha/`: película y serie (Reproducir, Cambiar fuente, Mi lista, episodios, saga y Más como esta).
-- `actualizador/`: mira `releases/latest` de `balootvapp/balootv-escritorio` y baja `BalooTV-escritorio.msi`.
+- `actualizador/`: mira `releases/latest` de `balootvapp/balootv-escritorio` y baja el `.msi` de Windows o el `.dmg`
+  de macOS para la arquitectura del ordenador.
 - `ui/`: barra de pestañas, pantallas, bienvenida, Ajustes, tema y componentes. Modelo de UI propio: `modelo/Tarjeta`.
 
-Dónde guarda: `%APPDATA%\BalooTV` el programa instalado y `%APPDATA%\BalooTV-dev` el de desarrollo (nunca se mezclan).
+Dónde guarda: en Windows, `%APPDATA%\BalooTV` el programa instalado y `%APPDATA%\BalooTV-dev` el de desarrollo; en
+macOS, `~/Library/Application Support/BalooTV` y `BalooTV-dev`. Nunca se mezclan.
 Ficheros: `puntos.json` (por dónde vas), `vistos.json` (historial local), `mi-lista.json` (Mi lista y cambios sin subir),
 `inicio.json` (el Inicio de hoy), `trakt-pendientes.json` (vistos sin subir a Trakt), `ajustes.json`, y los secretos
 (servicio y su clave, fuentes, sesión de Trakt) cifrados, uno por fichero `.dat`.

@@ -4,7 +4,7 @@ about: Algo no funciona como debería
 labels: fallo
 ---
 
-**Ordenador** (versión de Windows: 10 u 11, y si es de 64 bits)
+**Ordenador y sistema** (Windows 10/11 o macOS 14+ en Intel, probado; Apple Silicon aún no verificado. Indica versión y arquitectura)
 
 **Versión de BalooTV** (Ajustes → Acerca de)
 

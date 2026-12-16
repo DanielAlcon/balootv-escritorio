@@ -1,14 +1,15 @@
 # Créditos y licencias
 
-BalooTV para Windows se distribuye bajo la **GPL-3.0** (ver [`LICENSE`](LICENSE)). Si repartes una versión modificada,
-tiene que seguir siendo GPL-3.0 y con su código disponible.
+BalooTV para Windows y macOS se distribuye bajo la **GPL-3.0** (ver [`LICENSE`](LICENSE)). Si repartes una versión
+modificada, tiene que seguir siendo GPL-3.0 y con su código disponible. La versión macOS requiere macOS 14 (Sonoma) o
+posterior y está probada en Intel; Apple Silicon aún no está verificado.
 
 ## De dónde viene
 
 El motor de `:cerebro` (motor de reproducción y descargas) y la forma del programa (el Inicio, las filas y las fichas)
 vienen de [BalooTV para Android TV](https://github.com/balootvapp/balootv), que es a su vez un fork de
-[NuvioTV](https://github.com/NuvioMedia/NuvioTV) 1.1.0-beta.7, GPL-3.0. La interfaz para Windows es propia. Gracias a
-quienes hacen NuvioTV.
+[NuvioTV](https://github.com/NuvioMedia/NuvioTV) 1.1.0-beta.7, GPL-3.0. La interfaz de escritorio es propia. Gracias
+a quienes hacen NuvioTV.
 
 ## Componentes de terceros
 
@@ -19,7 +20,7 @@ quienes hacen NuvioTV.
 | Puente del vídeo de macOS (`escritorio/nativo-mac/BalooVideoMac.m`) | La capa OpenGL donde pinta mpv dentro de la ventana. Adaptado de `player_bridge.mm` de [NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop) | GPL-3.0 |
 | [Inter](https://rsms.me/inter/) (`escritorio/src/main/resources/fuentes/`) | Tipografía | SIL Open Font License 1.1 |
 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Kotlin](https://kotlinlang.org), [kotlinx](https://github.com/Kotlin) (serialización y corrutinas), [OkHttp](https://square.github.io/okhttp/), [Coil](https://coil-kt.github.io/coil/) | Interfaz, red, JSON e imágenes | Apache-2.0 |
-| [JNA](https://github.com/java-native-access/jna) | Cargar libmpv y usar el cifrado de Windows | Apache-2.0 o LGPL-2.1 |
+| [JNA](https://github.com/java-native-access/jna) | Cargar libmpv y acceder a funciones nativas de la plataforma | Apache-2.0 o LGPL-2.1 |
 | JRE de [Eclipse Temurin](https://adoptium.net) (dentro del `.msi` y del `.dmg`) | Ejecutar el programa | GPL-2.0 con Classpath Exception |
 
 Como libmpv es LGPL, se puede sustituir la DLL por otra versión compatible. Su código fuente está en mpv.io y en el

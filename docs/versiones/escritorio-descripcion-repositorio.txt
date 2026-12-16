@@ -1,1 +1,1 @@
-Reproductor multimedia de código abierto para Windows. La versión de ordenador de BalooTV, un fork de NuvioTV pensado para ver en castellano.
+Reproductor multimedia de código abierto para Windows y macOS 14 (Sonoma) o posterior (probado en Mac Intel). Apple Silicon aún no está verificado. La versión de ordenador de BalooTV, un fork de NuvioTV pensado para ver en castellano.

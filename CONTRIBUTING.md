@@ -1,7 +1,8 @@
 # Cómo colaborar
 
-Gracias por echar una mano. BalooTV para Windows se diseña para el ordenador: ratón, teclado y una ventana que
-cambia de tamaño.
+Gracias por echar una mano. BalooTV de escritorio funciona en Windows y en macOS 14 (Sonoma) o posterior; macOS está
+probado en Mac Intel. Apple Silicon aún no está verificado. Se diseña para el ordenador: ratón, teclado y una ventana
+que cambia de tamaño.
 
 ## Qué se acepta
 
@@ -13,7 +14,7 @@ No se aceptan enlaces a contenido ni a servicios que lo proporcionen.
 
 ## Compilar
 
-Kotlin y Compose Multiplatform para escritorio. Requisitos: Windows y JDK 21 (en el Mac, mira más abajo).
+Kotlin y Compose Multiplatform para escritorio. Requisitos: Windows o macOS 14+ en Intel, y JDK 21.
 
 1. En la raíz del repo, crea tu archivo privado a partir de la plantilla vacía:
 
@@ -50,8 +51,9 @@ Cómo está hecho por dentro, en [`escritorio/ARQUITECTURA.md`](escritorio/ARQUI
 
 ### En el Mac
 
-macOS 14 o posterior, las herramientas de Xcode (`xcode-select --install`) y el JDK 21 (Temurin). No hace falta
-Homebrew ni una cuenta de desarrollador de Apple.
+macOS 14 (Sonoma) o posterior en un Mac Intel (probado); Apple Silicon aún no está verificado. Hace falta tener las
+herramientas de Xcode (`xcode-select --install`) y el JDK 21 (Temurin). No hace falta Homebrew ni una cuenta de
+Desarrollador de Apple.
 
 ```bash
 bash scripts/mpv-macos.sh                # baja libmpv (comprobada con SHA-256) y compila el puente del vídeo
@@ -60,7 +62,8 @@ bash scripts/mpv-macos.sh                # baja libmpv (comprobada con SHA-256) 
 bash scripts/empaquetar-macos.sh         # deja build/macos/BalooTV-escritorio-macos-<x64|arm64>.dmg, firmado ad hoc
 ```
 
-El `.dmg` sale para la arquitectura del Mac donde se compila (Intel o Apple Silicon).
+El `.dmg` se genera para la arquitectura del Mac donde se compila. La compilación Intel está probada; la de Apple
+Silicon se ofrece como experimental y aún no está verificada.
 
 ## Estilo
 

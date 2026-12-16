@@ -1,8 +1,8 @@
-# Diseño de BalooTV para Windows
+# Diseño de BalooTV para ordenador (Windows y macOS)
 
-El programa de Windows se parece a la **tele**, no al móvil: estilo Apple TV, escena
-oscura con la imagen del título y un velo, pestañas de cristal arriba, filas de carteles. Cambia lo que cambia el
-aparato: se mira a medio metro, no a tres, y se maneja con ratón y teclado.
+La interfaz de escritorio se parece a la **tele**, no al móvil: estilo Apple TV, escena oscura con la imagen del título y
+un velo, pestañas de cristal arriba, filas de carteles. Cambia lo que cambia el aparato: se mira a medio metro, no a tres,
+y se maneja con ratón y teclado. macOS 14 (Sonoma) o posterior está probado en Intel; Apple Silicon aún no está verificado.
 
 ## Lo que se adopta de la tele
 
@@ -17,7 +17,7 @@ aparato: se mira a medio metro, no a tres, y se maneja con ratón y teclado.
 - **Iconos**: Material Symbols Rounded, del tamaño del texto que acompañan. Sin emojis.
 - **Un solo modo**: oscuro.
 
-## Lo que cambia en el PC
+## Lo que cambia en el ordenador
 
 - **El ratón hace de foco**: pasar por encima de un cartel lo crece un 6 %, lo bordea de blanco y cambia la cabecera
   y el fondo a ese título (la nota llega 250 ms después, para no pedirla de cada cartel al cruzar una fila). El foco
@@ -31,10 +31,10 @@ aparato: se mira a medio metro, no a tres, y se maneja con ratón y teclado.
   entera (y los controles del reproductor) crece con la ventana cambiando la densidad en la raíz: factor =
   min(ancho/1440, alto/820), entre 0,8 y 2,2 (maximizada en 1080p ≈ 1,23; en 1440p ≈ 1,67).
 - **Ventana**: se abre maximizada la primera vez y recuerda cómo la dejó el usuario (`ventana` en `ajustes.json`; si
-  no cabe en ninguna pantalla conectada o es menor de 960 × 600, maximizada). Barra de título nativa en negro
-  (`BarraOscura`, DWM; en Windows 10 solo modo oscuro), también en la ventana del vídeo, que se abre con el mismo
-  tamaño y los controles de Compose encima. **Pantalla completa** con F11 o un botón discreto arriba a la derecha de
-  la barra de pestañas; F11 o Esc la quitan. Si el programa está en pantalla completa, el vídeo también.
+  no cabe en ninguna pantalla conectada o es menor de 960 × 600, maximizada). La barra nativa es oscura: en Windows se
+  configura con DWM; en macOS, con la apariencia de AWT. La ventana del vídeo conserva los controles Compose encima.
+  **Pantalla completa**: en Windows, F11 o el botón; en macOS, F en el reproductor y ⌃⌘F en la ventana principal
+  (F11 pertenece al sistema). Esc también la quita. Si el programa está en pantalla completa, el vídeo también.
 
 ## Pantallas
 
@@ -64,7 +64,7 @@ aparato: se mira a medio metro, no a tres, y se maneja con ratón y teclado.
 ## Estados
 
 Cada pantalla tiene cargando (carteles grises, sin girar nada), vacío con explicación, error con la causa en llano y
-«Volver a intentarlo», y sin Trakt (todo funciona con lo guardado en el PC).
+«Volver a intentarlo», y sin Trakt (todo funciona con lo guardado en el ordenador).
 
 ## Lo que no hacemos
 

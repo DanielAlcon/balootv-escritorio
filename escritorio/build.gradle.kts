@@ -31,6 +31,22 @@ val urlActualizaciones: String = providers.gradleProperty("balootvEscritorioActu
 fun cadena(valor: String): String = "\"" + valor.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
     .replace("\r", "").replace("\n", "\\n") + "\""
 
+/** Se compila en un Mac: el `.dmg` y lo que solo existe en macOS. */
+val esMac = System.getProperty("os.name").startsWith("Mac")
+
+/**
+ * Lo que necesita el programa en macOS: la barra de título oscura, que ⌘Q cierre las ventanas como el botón de cerrar
+ * (así se guarda cómo quedó la ventana) y que el reproductor llegue a la vista nativa de la ventana del vídeo
+ * (reproductor/mac/VistaNativaMac.kt, por reflexión).
+ */
+val jvmArgsMac = listOf(
+    "-Dapple.awt.application.appearance=NSAppearanceNameDarkAqua",
+    "-Dapple.eawt.quitStrategy=CLOSE_ALL_WINDOWS",
+    "--add-opens=java.desktop/java.awt=ALL-UNNAMED",
+    "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
+    "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
+)
+
 // Lista de orígenes configurable al compilar (origenes.local.txt, opcional), para Origenes de :cerebro.
 val ficheroOrigenes = rootProject.file("origenes.local.txt")
 
@@ -102,6 +118,7 @@ compose.desktop {
     application {
         mainClass = "app.balootv.escritorio.MainKt"
         jvmArgs += listOf("-Dfile.encoding=UTF-8", "-Xmx1g")
+        if (esMac) jvmArgs += jvmArgsMac
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "BalooTV"

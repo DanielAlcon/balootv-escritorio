@@ -1,5 +1,6 @@
 package app.balootv.escritorio.actualizador
 
+import app.balootv.escritorio.Plataforma
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -27,30 +28,36 @@ data class Fichero(
     @SerialName("size") val tamano: Long = 0,
 )
 
-/** Una versión nueva lista para bajar. */
-data class Actualizacion(val version: String, val notas: String, val msi: Fichero)
+/** Una versión nueva lista para bajar: [instalador] es el `.msi` de Windows o el `.dmg` del Mac. */
+data class Actualizacion(val version: String, val notas: String, val instalador: Fichero)
 
 /**
- * Qué versión ofrecer: la regla del móvil (solo estables, solo más nuevas) con el instalador de Windows en lugar de la
- * APK. El fichero tiene nombre fijo, [NOMBRE_MSI]: el repositorio es solo del programa de Windows.
+ * Qué versión ofrecer: la regla del móvil (solo estables, solo más nuevas) con el instalador del ordenador en lugar de
+ * la APK. El fichero tiene nombre fijo, [NOMBRE_INSTALADOR]: en Windows el `.msi`; en macOS, el `.dmg` de su
+ * arquitectura (Intel o Apple Silicon).
  */
 object EleccionPublicacion {
     const val NOMBRE_MSI = "BalooTV-escritorio.msi"
+
+    /** El `.dmg` de macOS para [arquitectura] (`x64` o `arm64`, como `Plataforma.arquitectura`). */
+    fun nombreDmg(arquitectura: String) = "BalooTV-escritorio-macos-$arquitectura.dmg"
+
+    val NOMBRE_INSTALADOR: String = if (Plataforma.esMac) nombreDmg(Plataforma.arquitectura) else NOMBRE_MSI
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     fun leer(texto: String): Publicacion? = runCatching { json.decodeFromString(Publicacion.serializer(), texto) }.getOrNull()
 
     /** [soloHttps] falso solo en las compilaciones de desarrollo, para probar con una publicación servida en local. */
-    fun elegir(p: Publicacion, versionActual: String, soloHttps: Boolean = true): Actualizacion? {
+    fun elegir(p: Publicacion, versionActual: String, soloHttps: Boolean = true, nombre: String = NOMBRE_INSTALADOR): Actualizacion? {
         if (p.borrador || p.previa) return null
         val etiqueta = p.etiqueta?.takeIf { it.isNotBlank() } ?: p.nombre ?: return null
         if (VersionUtils.isPrerelease(etiqueta)) return null
         if (!VersionUtils.isRemoteNewer(etiqueta, versionActual)) return null
-        val msi = p.ficheros.firstOrNull {
-            it.nombre.equals(NOMBRE_MSI, ignoreCase = true) && (it.url.startsWith("https://") || (!soloHttps && it.url.startsWith("http://")))
+        val instalador = p.ficheros.firstOrNull {
+            it.nombre.equals(nombre, ignoreCase = true) && (it.url.startsWith("https://") || (!soloHttps && it.url.startsWith("http://")))
         } ?: return null
-        return Actualizacion(VersionUtils.normalize(etiqueta), p.notas.orEmpty(), msi)
+        return Actualizacion(VersionUtils.normalize(etiqueta), p.notas.orEmpty(), instalador)
     }
 }
 
@@ -79,8 +86,9 @@ sealed interface Comprobacion {
 }
 
 /**
- * El actualizador: mira `releases/latest` de [url], baja el `.msi` a [carpeta] y lo lanza con `msiexec` ([lanzar]);
- * quien llama cierra el programa para que el instalador pueda sustituirlo. Nunca lanza excepciones.
+ * El actualizador: mira `releases/latest` de [url], baja el instalador a [carpeta] y lo abre ([lanzar]): en Windows el
+ * `.msi` con `msiexec`; en macOS el `.dmg` con `open` (se arrastra BalooTV a Aplicaciones, encima del de antes). Quien
+ * llama cierra el programa para que el instalador pueda sustituirlo. Nunca lanza excepciones.
  */
 class Actualizador(
     private val http: OkHttpClient,
@@ -88,7 +96,10 @@ class Actualizador(
     private val versionActual: String,
     private val carpeta: File,
     private val soloHttps: Boolean = true,
-    private val lanzar: (File) -> Unit = { msi -> ProcessBuilder("msiexec", "/i", msi.absolutePath).start() },
+    private val lanzar: (File) -> Unit = { f ->
+        if (Plataforma.esMac) ProcessBuilder("open", f.absolutePath).start()
+        else ProcessBuilder("msiexec", "/i", f.absolutePath).start()
+    },
 ) {
     suspend fun comprobar(): Comprobacion = withContext(Dispatchers.IO) {
         runCatching {
@@ -115,12 +126,12 @@ class Actualizador(
     suspend fun instalar(a: Actualizacion, progreso: (Float) -> Unit = {}): String? = withContext(Dispatchers.IO) {
         runCatching {
             carpeta.mkdirs()
-            val destino = File(carpeta, EleccionPublicacion.NOMBRE_MSI)
-            val parcial = File(carpeta, EleccionPublicacion.NOMBRE_MSI + ".parcial")
-            http.newCall(Request.Builder().url(a.msi.url).build()).execute().use { r ->
+            val destino = File(carpeta, EleccionPublicacion.NOMBRE_INSTALADOR)
+            val parcial = File(carpeta, EleccionPublicacion.NOMBRE_INSTALADOR + ".parcial")
+            http.newCall(Request.Builder().url(a.instalador.url).build()).execute().use { r ->
                 if (!r.isSuccessful) return@withContext "No se pudo bajar la versión nueva (error ${r.code})."
                 val cuerpo = r.body ?: return@withContext "No se pudo bajar la versión nueva."
-                val total = a.msi.tamano.takeIf { it > 0 } ?: cuerpo.contentLength()
+                val total = a.instalador.tamano.takeIf { it > 0 } ?: cuerpo.contentLength()
                 var llevados = 0L
                 cuerpo.byteStream().use { entrada ->
                     parcial.outputStream().use { salida ->
@@ -134,7 +145,7 @@ class Actualizador(
                         }
                     }
                 }
-                if (a.msi.tamano > 0 && llevados != a.msi.tamano) {
+                if (a.instalador.tamano > 0 && llevados != a.instalador.tamano) {
                     parcial.delete()
                     return@withContext "La descarga se cortó. Vuelve a intentarlo."
                 }

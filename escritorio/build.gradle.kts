@@ -121,14 +121,15 @@ compose.desktop {
         jvmArgs += listOf("-Dfile.encoding=UTF-8", "-Xmx1g")
         if (esMac) jvmArgs += jvmArgsMac
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "BalooTV"
             packageVersion = versionEscritorio
             description = "BalooTV"
             vendor = "BalooTV"
             copyright = "GPL-3.0"
             licenseFile.set(rootProject.file("LICENSE"))
-            // mpv (libmpv-2.dll) va junto al programa: scripts/mpv.py lo baja a escritorio/recursos-app/windows/.
+            // mpv va junto al programa: en Windows, libmpv-2.dll (scripts/mpv.py lo baja a escritorio/recursos-app/windows/);
+            // en macOS, libmpv y el puente del vídeo (scripts/mpv-macos.sh, a escritorio/recursos-app/macos-x64/ o macos-arm64/).
             appResourcesRootDir.set(project.layout.projectDirectory.dir("recursos-app"))
             modules("java.net.http", "jdk.crypto.ec", "java.naming", "jdk.unsupported", "java.management")
             windows {
@@ -140,6 +141,15 @@ compose.desktop {
                 // Siempre el mismo: así una versión nueva sustituye a la vieja en lugar de instalarse al lado.
                 upgradeUuid = "6f1d1d1e-3b0e-4a57-9d8a-5b0a7f3c2e11"
                 iconFile.set(project.layout.projectDirectory.file("icono/balootv.ico"))
+            }
+            // macOS: el .dmg lo hace scripts/empaquetar-macos.sh (firma ad hoc: sin certificado de Apple).
+            macOS {
+                bundleID = "app.balootv.escritorio"
+                // El mínimo: macOS 14 (Sonoma). Sin esto, el plugin pondría 10.13.
+                minimumSystemVersion = "14.0"
+                dockName = "BalooTV"
+                appCategory = "public.app-category.entertainment"
+                iconFile.set(project.layout.projectDirectory.file("icono/balootv.icns"))
             }
         }
     }

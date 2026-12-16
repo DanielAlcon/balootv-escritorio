@@ -104,7 +104,7 @@ open class Aplicacion(
     }
 
     val sesionSimkl = AlmacenSimkl(almacen)
-    val configSimkl = app.balootv.cerebro.simkl.ConfigSimkl(Construccion.SIMKL_CLIENT_ID, "windows", Construccion.VERSION)
+    val configSimkl = app.balootv.cerebro.simkl.ConfigSimkl(Construccion.SIMKL_CLIENT_ID, if (Plataforma.esMac) "macos" else "windows", Construccion.VERSION)
     val clienteSimkl by lazy { app.balootv.cerebro.simkl.ClienteSimkl(configSimkl, sesionSimkl, http = http) }
     val simkl by lazy { RepositorioSimkl(clienteSimkl, sesionSimkl) }
     val vinculacionSimkl: VinculacionSimkl by lazy {

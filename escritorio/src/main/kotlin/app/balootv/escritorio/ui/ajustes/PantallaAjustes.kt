@@ -54,6 +54,7 @@ import app.balootv.cerebro.catalogo.TipoFila
 import app.balootv.cerebro.servicio.EstadoServicio
 import app.balootv.cerebro.servicio.Servicio
 import app.balootv.escritorio.Construccion
+import app.balootv.escritorio.Plataforma
 import app.balootv.escritorio.datos.Carpetas
 import app.balootv.escritorio.trakt.EstadoVinculacion
 import app.balootv.escritorio.ui.componentes.BotonCristal
@@ -462,7 +463,7 @@ private fun SeccionCuenta(
     when (estado) {
         EstadoVinculacion.Inactiva -> {
             ayuda?.let { Ayuda(it) }
-            if (otraVinculada) Ayuda("BalooTV lleva una cuenta a la vez. Al vincular $nombre se desvincula $otra en este PC.")
+            if (otraVinculada) Ayuda("BalooTV lleva una cuenta a la vez. Al vincular $nombre se desvincula $otra en ${Plataforma.equipo}.")
             BotonCristal("Vincular $nombre", empezar, principal = !otraVinculada, icono = "sync")
         }
         is EstadoVinculacion.Esperando -> {
@@ -478,8 +479,8 @@ private fun SeccionCuenta(
         }
         is EstadoVinculacion.Vinculada -> {
             Estado(if (estado.usuario.isBlank()) "Vinculado." else "Vinculado como ${estado.usuario}.", bien = true)
-            DosPulsaciones("Desvincular este PC", "Pulsa otra vez para desvincular", "close", desvincular)
-            Ayuda("Solo en este PC: tu cuenta de $nombre no cambia.")
+            DosPulsaciones("Desvincular ${Plataforma.equipo}", "Pulsa otra vez para desvincular", "close", desvincular)
+            Ayuda("Solo en ${Plataforma.equipo}: tu cuenta de $nombre no cambia.")
         }
         is EstadoVinculacion.Error -> {
             Estado(estado.mensaje, bien = false)
@@ -549,8 +550,8 @@ private fun SeccionActualizacion(e: EstadoAjustes) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AcercaDe(e: EstadoAjustes) {
-    Text("BalooTV ${Construccion.VERSION} para Windows" + if (Carpetas.esDesarrollo()) " (desarrollo)" else "", style = estilo(Escala.CUERPO, FontWeight.SemiBold))
-    Ayuda("Tus datos se quedan en este PC, en ${Carpetas.datos().absolutePath}.")
+    Text("BalooTV ${Construccion.VERSION} para ${Plataforma.sistema}" + if (Carpetas.esDesarrollo()) " (desarrollo)" else "", style = estilo(Escala.CUERPO, FontWeight.SemiBold))
+    Ayuda("Tus datos se quedan en ${Plataforma.equipo}, en ${Carpetas.datos().absolutePath}.")
     SeccionActualizacion(e)
     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FilaEnlace("Ver el código", CODIGO.removePrefix("https://"), "chevron_right") { abrirWeb(CODIGO) }

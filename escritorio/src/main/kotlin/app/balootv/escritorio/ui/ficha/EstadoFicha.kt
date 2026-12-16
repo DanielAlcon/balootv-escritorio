@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.balootv.escritorio.Aplicacion
+import app.balootv.escritorio.Plataforma
 import app.balootv.escritorio.ficha.EpisodioVista
 import app.balootv.escritorio.ficha.FichaCompleta
 import app.balootv.escritorio.ficha.Numeracion
@@ -226,8 +227,8 @@ class EstadoFicha(
         val f = ficha ?: return
         ambito.launch {
             app.miLista.alternar(Apuntado(f.serie, f.tmdb, f.tarjeta.nombre, f.anio, f.imdb))
-            if (app.miLista.limite) aviso = if (app.miLista.enSimkl) "SIMKL no admite más por hoy (su límite diario). Queda guardado en este PC y se sube cuando SIMKL lo admita."
-            else "Trakt no deja apuntar más (el límite de la cuenta gratuita). Queda guardado en este PC."
+            if (app.miLista.limite) aviso = if (app.miLista.enSimkl) "SIMKL no admite más por hoy (su límite diario). Queda guardado en ${Plataforma.equipo} y se sube cuando SIMKL lo admita."
+            else "Trakt no deja apuntar más (el límite de la cuenta gratuita). Queda guardado en ${Plataforma.equipo}."
         }
     }
 

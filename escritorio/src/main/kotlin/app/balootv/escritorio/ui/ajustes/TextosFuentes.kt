@@ -5,6 +5,7 @@ import app.balootv.cerebro.addons.PlantillaFuente
 import app.balootv.cerebro.servicio.EstadoServicio
 import app.balootv.cerebro.servicio.Servicio
 import app.balootv.cerebro.servicio.ServiciosEnUso
+import app.balootv.escritorio.Plataforma
 
 /** Los textos del servicio, su clave y las fuentes (Ajustes y bienvenida), los del móvil. */
 object TextosFuentes {
@@ -13,7 +14,9 @@ object TextosFuentes {
     const val LARGO_MINIMO = 12
 
     fun ayudaClave(servicio: Servicio): String =
-        "${servicio.dondeClave} Se guarda cifrada en este PC (solo tu usuario de Windows puede leerla)." +
+        "${servicio.dondeClave} " +
+            (if (Plataforma.esMac) "Se guarda cifrada en este Mac (la llave va en el llavero de macOS)."
+            else "Se guarda cifrada en este PC (solo tu usuario de Windows puede leerla).") +
             (if (servicio == Servicio.ALLDEBRID) " " + AutorizacionAllDebrid.AL_GUARDAR else "")
 
     const val AYUDA_FUENTES = "Pega aquí las direcciones de tus fuentes, una por línea. " +

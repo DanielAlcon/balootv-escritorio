@@ -40,7 +40,7 @@ object Arranque {
         val traza = StringWriter().also { t.printStackTrace(PrintWriter(it)) }.toString()
         val texto = buildString {
             appendLine("== ${ahora.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)} · BalooTV ${Construccion.VERSION}")
-            appendLine("Windows: ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})")
+            appendLine("Sistema: ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})")
             appendLine("Java: ${System.getProperty("java.version")} · memoria máxima: ${Runtime.getRuntime().maxMemory() / (1024 * 1024)} MB")
             appendLine(traza)
         }

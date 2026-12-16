@@ -1,0 +1,40 @@
+# Los .dmg de macOS (Intel y Apple Silicon), con las mismas órdenes que en un Mac: scripts/mpv-macos.sh, las pruebas y
+# scripts/empaquetar-macos.sh. Se lanza a mano (Actions › macOS › Run workflow) o al subir una etiqueta v*. Los .dmg y
+# sus .sha256 quedan como artefactos de la ejecución: se bajan de ahí y se suben a mano a la versión de GitHub.
+# Las claves de la app van en los secretos del repositorio: TMDB_API_KEY, TRAKT_CLIENT_ID y SIMKL_CLIENT_ID.
+name: macOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: libmpv y puente del vídeo
+        run: bash scripts/mpv-macos.sh
+      - name: Pruebas
+        run: ./gradlew --no-daemon :escritorio:test
+      - name: Instalador .dmg
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        run: bash scripts/empaquetar-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.runner }}
+          path: |
+            build/macos/*.dmg
+            build/macos/*.sha256

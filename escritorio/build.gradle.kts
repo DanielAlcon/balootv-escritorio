@@ -1,6 +1,7 @@
 // BalooTV para Windows: la app de la tele en una ventana, con ratón y teclado. Usa el motor :cerebro tal
 // cual; Compose Multiplatform para escritorio, mpv (libmpv) como reproductor y DPAPI para guardar las claves.
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.time.Duration
 import java.util.Properties
 
 plugins {
@@ -172,3 +173,13 @@ tasks.test {
     systemProperty("java.awt.headless", "false")
 }
 
+// La prueba del vídeo en macOS, sin el resto del programa (antes, bash scripts/mpv-macos.sh). Termina con «PRUEBA OK».
+tasks.register<JavaExec>("probarVideoMac") {
+    group = "verification"
+    description = "Abre la ventana del vídeo con mpv y vídeos de prueba (solo macOS)."
+    mainClass.set("app.balootv.escritorio.reproductor.mac.PruebaVideoMacKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs(jvmArgsMac)
+    systemProperty("balootv.dev", "true")
+    timeout.set(Duration.ofMinutes(3))
+}

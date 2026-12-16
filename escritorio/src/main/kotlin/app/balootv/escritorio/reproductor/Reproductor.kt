@@ -34,7 +34,7 @@ class Reproductor(private val app: Aplicacion) {
         val icono = (principal as? Frame)?.iconImage
         lateinit var cerrar: () -> Unit
         val ventana = VentanaVideo(peticion.titulo, limites, maximizada, icono) { cerrar() }
-        val mpv = runCatching { MotorMpv(ventana.abrir()) }.getOrElse {
+        val mpv = runCatching { MotorMpv(ventana.abrir()).also(ventana::adjuntarVideo) }.getOrElse {
             ventana.cerrar()
             throw IllegalStateException("No se pudo abrir el reproductor (mpv): ${it.message}", it)
         }
@@ -59,6 +59,8 @@ class Reproductor(private val app: Aplicacion) {
                 ambito.launch {
                     c.salir()
                     ambito.cancel()
+                    // macOS: el vídeo se suelta antes de cerrar mpv (lo pide libmpv: si no, puede fallar al cerrar).
+                    ventana.soltarVideo()
                     mpv.close()
                     ventana.cerrar()
                     abierto = null

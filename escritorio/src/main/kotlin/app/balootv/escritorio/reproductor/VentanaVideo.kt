@@ -2,6 +2,9 @@ package app.balootv.escritorio.reproductor
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.awt.ComposeDialog
+import app.balootv.escritorio.Plataforma
+import app.balootv.escritorio.reproductor.mac.VideoMac
+import app.balootv.escritorio.reproductor.mac.VistaNativaMac
 import com.sun.jna.Native
 import java.awt.Canvas
 import java.awt.Color
@@ -24,6 +27,9 @@ import javax.swing.WindowConstants
  * Por qué dos ventanas: un componente nativo dentro de Compose tapa lo
  * que se dibuja encima, y pintar mpv en software para meterlo en Compose no aguanta un 4K. Con dos ventanas mpv pinta
  * con la GPU a toda velocidad y los controles son Compose de verdad.
+ *
+ * En macOS mpv no pinta en el `Canvas`: el puente del vídeo ([VideoMac]) pone una capa OpenGL en la ventana
+ * ([adjuntarVideo]); la de los controles es su ventana hija y la pantalla completa es la de macOS.
  */
 class VentanaVideo(
     titulo: String,
@@ -35,9 +41,21 @@ class VentanaVideo(
     val marco = JFrame(titulo)
     private val lienzo = Canvas()
     val capa = ComposeDialog(marco, Dialog.ModalityType.MODELESS)
-    var pantallaCompleta = false
-        private set
+    private var completaWindows = false
     private var limitesAntes: Rectangle? = null
+
+    /** macOS: la vista nativa de [marco] y la de [capa], y el estado del puente del vídeo (0 si no hay). */
+    private var vistaMarco = 0L
+    private var vistaCapa = 0L
+    private var video = 0L
+
+    /** En macOS lo dice la propia ventana: también se sale de la pantalla completa con el botón verde. */
+    val pantallaCompleta: Boolean
+        get() = if (Plataforma.esMac) vistaMarco != 0L && VideoMac.estaEnPantallaCompleta(vistaMarco) else completaWindows
+
+    /** macOS, para la prueba del vídeo: el estado del puente y la vista nativa de la ventana. */
+    internal val estadoVideoMac: Long get() = video
+    internal val vistaMarcoMac: Long get() = vistaMarco
 
     init {
         marco.defaultCloseOperation = WindowConstants.DO_NOTHING_ON_CLOSE
@@ -78,13 +96,35 @@ class VentanaVideo(
         marco.addWindowStateListener { colocarCapa() }
     }
 
-    /** Abre la ventana del vídeo y devuelve el HWND del lienzo, donde pintará mpv. */
+    /** Abre la ventana del vídeo y devuelve el HWND del lienzo, donde pintará mpv (en macOS, 0: ver [adjuntarVideo]). */
     fun abrir(): Long {
         // Con manejador antes de enseñarla, para que la barra salga ya negra.
         marco.addNotify()
         app.balootv.escritorio.ventana.BarraOscura.aplicar(marco, 0x000000)
         marco.isVisible = true
+        if (Plataforma.esMac) {
+            vistaMarco = VistaNativaMac.de(marco)
+            return 0L
+        }
         return Native.getComponentID(lienzo)
+    }
+
+    /** macOS: pone el vídeo de [mpv] en la ventana. Si no puede, cierra [mpv] y lanza. En Windows no hace nada. */
+    fun adjuntarVideo(mpv: MotorMpv) {
+        if (!Plataforma.esMac) return
+        try {
+            video = VideoMac.adjuntar(vistaMarco, mpv.manejador)
+        } catch (t: Throwable) {
+            mpv.close()
+            throw t
+        }
+    }
+
+    /** macOS: quita el vídeo de mpv. Siempre antes de cerrar mpv ([MotorMpv.close]). En Windows no hace nada. */
+    fun soltarVideo() {
+        if (video == 0L) return
+        VideoMac.soltar(video)
+        video = 0L
     }
 
     /** Pone encima los controles. */
@@ -92,6 +132,10 @@ class VentanaVideo(
         capa.setContent { contenido() }
         colocarCapa()
         capa.isVisible = true
+        if (Plataforma.esMac) {
+            vistaCapa = VistaNativaMac.de(capa)
+            VideoMac.unirVentanas(vistaMarco, vistaCapa)
+        }
         darFocoACapa()
     }
 
@@ -105,6 +149,12 @@ class VentanaVideo(
 
     fun ponerPantallaCompleta(si: Boolean) {
         if (si == pantallaCompleta) return
+        if (Plataforma.esMac) {
+            // La de macOS, con su animación: la capa la sigue (es su hija) y se recoloca al cambiar de tamaño.
+            if (si) limitesAntes = marco.bounds
+            VideoMac.ponerPantallaCompleta(vistaMarco, si)
+            return
+        }
         val aparato = marco.graphicsConfiguration.device
         if (si) {
             limitesAntes = marco.bounds
@@ -113,7 +163,7 @@ class VentanaVideo(
             aparato.fullScreenWindow = null
             limitesAntes?.let { if (marco.extendedState and Frame.MAXIMIZED_BOTH == 0) marco.bounds = it }
         }
-        pantallaCompleta = si
+        completaWindows = si
         SwingUtilities.invokeLater {
             colocarCapa()
             capa.toFront()
@@ -132,7 +182,12 @@ class VentanaVideo(
     fun maximizada(): Boolean = marco.extendedState and Frame.MAXIMIZED_BOTH != 0
 
     fun cerrar() {
-        if (pantallaCompleta) marco.graphicsConfiguration.device.fullScreenWindow = null
+        if (Plataforma.esMac) {
+            soltarVideo()
+            if (vistaCapa != 0L) VideoMac.separarVentanas(vistaMarco, vistaCapa)
+        } else if (pantallaCompleta) {
+            marco.graphicsConfiguration.device.fullScreenWindow = null
+        }
         capa.dispose()
         marco.dispose()
     }

@@ -1,5 +1,6 @@
 package app.balootv.escritorio.reproductor
 
+import app.balootv.escritorio.Plataforma
 import com.sun.jna.Pointer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,22 +27,27 @@ sealed interface Fin {
 }
 
 /**
- * Un reproductor mpv pintando en la ventana nativa [ventana] (el HWND de un `Canvas`). Las órdenes son asíncronas
- * para no parar nunca la interfaz; el estado llega por [estado] desde un hilo que espera los eventos de mpv.
+ * Un reproductor mpv pintando en la ventana nativa [ventana] (el HWND de un `Canvas`). En macOS [ventana] es 0: mpv pinta
+ * con su API de render en la capa del puente del vídeo (VentanaVideo.adjuntarVideo con [manejador]). Las órdenes son
+ * asíncronas para no parar nunca la interfaz; el estado llega por [estado] desde un hilo que espera los eventos de mpv.
  */
 class MotorMpv(ventana: Long, private val lib: LibMpv = LibMpv.cargar()) : AutoCloseable {
     private val ctx: Pointer = lib.mpv_create() ?: error("No se pudo crear mpv")
     private val _estado = MutableStateFlow(EstadoMpv())
     val estado: StateFlow<EstadoMpv> = _estado.asStateFlow()
 
+    /** El `mpv_handle`, para el puente del vídeo de macOS. */
+    val manejador: Long get() = Pointer.nativeValue(ctx)
+
     @Volatile private var cerrado = false
     @Volatile private var empezado = false
     private val hilo: Thread
 
     init {
-        opcion("wid", ventana.toString())
-        // Decodificación por hardware cuando se puede (HEVC y 4K sin tirones) y la salida moderna de mpv.
-        opcion("vo", "gpu-next")
+        if (ventana != 0L) opcion("wid", ventana.toString())
+        // Decodificación por hardware cuando se puede (HEVC y 4K sin tirones) y la salida moderna de mpv; en macOS, la
+        // de la API de render (libmpv), que pinta en la capa del puente.
+        opcion("vo", if (Plataforma.esMac) "libmpv" else "gpu-next")
         opcion("hwdec", "auto-safe")
         opcion("keep-open", "yes")
         opcion("idle", "yes")

@@ -1,4 +1,4 @@
-# Arquitectura del programa de Windows
+# Arquitectura del programa de ordenador (Windows y macOS)
 
 `:escritorio` es Compose Desktop sobre JDK 21, paquete `app.balootv.escritorio`. Usa `:cerebro` (Kotlin/JVM puro, el motor
 que comparte con la app del móvil) **sin cambios**. Sin inyección de dependencias: se montan a mano en `Aplicacion.kt`.
@@ -28,3 +28,23 @@ Ficheros: `puntos.json` (por dónde vas), `vistos.json` (historial local), `mi-l
 
 El `.msi` lo hace jpackage a través del plugin de Compose (`packageMsi`); la versión sale de `versionEscritorio` en
 `escritorio/build.gradle.kts`.
+
+## En macOS
+
+Lo que cambia lo decide `Plataforma` (`esMac`, `arquitectura`, y los textos «este Mac» y «macOS»):
+
+- `datos/`: la carpeta es `~/Library/Application Support/BalooTV` (y `BalooTV-dev`). Los secretos van con
+  `CifradorLlaveroMac` en lugar de DPAPI: AES-GCM con una llave de 256 bits guardada en el llavero del usuario
+  (servicio «BalooTV»), que guarda y lee la herramienta `security` de macOS (así no pide permiso tras actualizar).
+- `reproductor/mac/`: en macOS mpv no acepta el `wid` de una ventana. `VideoMac` es el puente nativo
+  (`escritorio/nativo-mac/BalooVideoMac.m`, adaptado de NuvioDesktop): una capa OpenGL encima del contenido de la ventana
+  del vídeo donde mpv pinta con su API de render (`vo=libmpv`). `VistaNativaMac` saca la vista nativa de una ventana de
+  AWT (por reflexión, con los `--add-opens` de `jvmArgsMac`). La capa de controles es ventana hija de la del vídeo (se
+  mueve con ella) y la pantalla completa es la de macOS. El vídeo se suelta antes de cerrar mpv. `PruebaVideoMac` es la
+  prueba sola (`./gradlew :escritorio:probarVideoMac`).
+- libmpv (la de NuvioDesktop, fijada y comprobada con SHA-256) y el puente los prepara `scripts/mpv-macos.sh` en
+  `escritorio/recursos-app/macos-<x64|arm64>/`; antes de cada `mpv_create` los números van en formato C (con el sistema
+  en castellano, mpv no arranca).
+- `actualizador/`: baja `BalooTV-escritorio-macos-<x64|arm64>.dmg` y lo abre con `open`.
+- El `.dmg` lo hace `scripts/empaquetar-macos.sh`: `createDistributable`, firma ad hoc (sin certificado de Apple),
+  comprobación de macOS 14 en cada binario y `hdiutil`. ⌃⌘F pone la pantalla completa (F11 es del sistema).

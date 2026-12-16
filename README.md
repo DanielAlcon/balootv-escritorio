@@ -2,25 +2,27 @@
   <img src=".github/img/balootv.svg" width="112" alt="Logo de BalooTV">
 </p>
 
-<h1 align="center">BalooTV para Windows</h1>
+<h1 align="center">BalooTV para Windows y macOS</h1>
 
 <p align="center">
-  Un reproductor multimedia para Windows, gratuito y de código abierto.<br>
+  Un reproductor multimedia para Windows y Mac, gratuito y de código abierto.<br>
   Un fork de NuvioTV pensado para ver en castellano: sencillo, ligero y sin registro.
 </p>
 
 <p align="center">
   <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest"><img src="https://img.shields.io/github/v/release/balootvapp/balootv-escritorio?label=versi%C3%B3n&color=1D4A45" alt="Última versión"></a>
-  <img src="https://img.shields.io/badge/para-Windows%2010%20y%2011-1D4A45" alt="Para Windows 10 y 11">
+  <img src="https://img.shields.io/badge/para-Windows%2010%20y%2011%20%C2%B7%20macOS%2014%20o%20posterior-1D4A45" alt="Para Windows 10 y 11 y macOS 14 o posterior">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/balootvapp/balootv-escritorio?label=licencia&color=1D4A45" alt="Licencia GPL-3.0"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio.msi"><img src="https://img.shields.io/badge/Descargar-BalooTV--escritorio.msi-C8762E?style=for-the-badge" height="40" alt="Descargar BalooTV-escritorio.msi"></a>
+  <a href="https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio-macos-x64.dmg"><img src="https://img.shields.io/badge/Descargar-BalooTV%20para%20Mac-C8762E?style=for-the-badge" height="40" alt="Descargar BalooTV para Mac"></a>
 </p>
 
 <p align="center">
   Para Windows 10 u 11 de 64 bits. Se instala solo para tu usuario, sin permisos de administrador.<br>
+  Para Mac con macOS 14 (Sonoma) o posterior, Intel o Apple Silicon.<br>
   Gratis y de código abierto (GPL-3.0). BalooTV no aloja, guarda ni proporciona contenido.
 </p>
 
@@ -32,7 +34,7 @@
 - **Todo ya montado.** Películas, series y anime por separado y un Inicio que ya viene hecho, con tu lista y lo que
   estabas viendo.
 - **Hecho para el ordenador.** Con ratón y teclado, en una ventana que se adapta a tu pantalla o a pantalla completa
-  (F11).
+  (F11; en el Mac, ⌃⌘F).
 - **Sin registro.** No creas ningún usuario ni das tu correo. Sin anuncios y sin analítica.
 
 **En esta página:** [Qué necesitas](#qué-necesitas) · [Instalar](#instalar) · [Primer arranque](#primer-arranque) ·
@@ -41,10 +43,13 @@
 
 ## Qué necesitas
 
-- Un ordenador con **Windows 10 u 11** de 64 bits.
+- Un ordenador con **Windows 10 u 11** de 64 bits, o un **Mac** con **macOS 14 (Sonoma) o posterior**, Intel o Apple
+  Silicon.
 - Opcional: una cuenta de **Trakt** o de **SIMKL** (una a la vez), para guardar tu lista y seguir donde lo dejaste, también en la tele y en el móvil.
 
 ## Instalar
+
+### Windows
 
 1. Baja
    [`BalooTV-escritorio.msi`](https://github.com/balootvapp/balootv-escritorio/releases/latest/download/BalooTV-escritorio.msi)
@@ -54,6 +59,19 @@
 3. Se instala solo para tu usuario, sin pedir permisos de administrador, y deja «BalooTV» en el menú Inicio y en el
    escritorio.
 
+### Mac
+
+1. Baja de la [página de versiones](https://github.com/balootvapp/balootv-escritorio/releases/latest) el `.dmg` de tu
+   Mac: `BalooTV-escritorio-macos-x64.dmg` para Intel y `BalooTV-escritorio-macos-arm64.dmg` para Apple Silicon (M1 o
+   posterior). Si la versión no trae el de Apple Silicon, el de Intel también funciona en esos Mac.
+2. Ábrelo y arrastra **BalooTV** a **Aplicaciones**.
+3. La primera vez, macOS no lo abre con doble clic, porque **no va firmado con un certificado de Apple**:
+   - En macOS 14: en Aplicaciones, haz clic derecho sobre BalooTV › «Abrir» y, en el aviso, «Abrir».
+   - En macOS 15 o posterior: ábrelo una vez (saldrá el aviso), ve a Ajustes del Sistema › Privacidad y seguridad y
+     pulsa «Abrir igualmente» junto a BalooTV.
+
+   Después se abre como cualquier otra app.
+
 ## Primer arranque
 
 La primera vez, el programa te guía paso a paso. Conectar Trakt o SIMKL es opcional y se puede hacer después desde Ajustes.
@@ -61,7 +79,8 @@ La primera vez, el programa te guía paso a paso. Conectar Trakt o SIMKL es opci
 ## Actualizar
 
 BalooTV se actualiza solo. Cuando sale una versión nueva, avisa al abrirlo: con «Actualizar» baja el instalador nuevo y
-lo abre. Windows volverá a mostrar el mismo aviso, porque tampoco va firmado.
+lo abre. Windows volverá a mostrar el mismo aviso, porque tampoco va firmado. En el Mac se abre el `.dmg` nuevo:
+arrastra BalooTV a Aplicaciones y elige «Reemplazar».
 
 ## Preguntas frecuentes
 
@@ -78,6 +97,15 @@ bajado es el publicado.
 Configuración de Windows › Aplicaciones › BalooTV › Desinstalar. Lo que el programa guarda está en la carpeta
 `%APPDATA%\BalooTV`; bórrala si no quieres dejar nada.
 
+**El Mac dice que no puede abrir BalooTV. ¿Es seguro?**
+Es el aviso de macOS con cualquier app que no va firmada con un certificado de pago de Apple. Ábrelo como se cuenta en
+[Instalar › Mac](#mac). Si prefieres no fiarte, el código está aquí y puedes compilarlo tú (mira
+[`CONTRIBUTING.md`](CONTRIBUTING.md)); cada `.dmg` trae su `.sha256` para comprobar que es el publicado.
+
+**¿Cómo lo desinstalo en el Mac?**
+Arrastra BalooTV de Aplicaciones a la Papelera. Lo que guarda está en `~/Library/Application Support/BalooTV` (bórrala
+si no quieres dejar nada) y su llave, en el llavero: abre Acceso a Llaveros, busca «BalooTV» y bórrala.
+
 **¿Hay versión para la tele o el móvil?**
 Sí: [BalooTV para la tele](https://github.com/balootvapp/balootv) (Android TV, Google TV y Fire TV) y
 [BalooTV para móvil y tablet](https://github.com/balootvapp/balootv-movil), para Android. Con Trakt o SIMKL (una a la
@@ -85,8 +113,8 @@ vez), sigues donde lo dejaste en cualquiera de ellas.
 
 ## Avisar de un fallo
 
-Abre una [incidencia](https://github.com/balootvapp/balootv-escritorio/issues/new/choose) con la versión de Windows,
-la versión de BalooTV (Ajustes → Acerca de) y los pasos para que se repita. No pegues claves ni contraseñas de ningún
+Abre una [incidencia](https://github.com/balootvapp/balootv-escritorio/issues/new/choose) con la versión de Windows o de
+macOS, la versión de BalooTV (Ajustes → Acerca de) y los pasos para que se repita. No pegues claves ni contraseñas de ningún
 servicio: si salen en una captura, tápalas antes de enviarla.
 
 ## Lo que BalooTV no es
@@ -117,6 +145,8 @@ Qué se acepta y cómo compilar el programa: [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 ## Créditos y licencia
 
-BalooTV para Windows es la versión de ordenador de [BalooTV](https://github.com/balootvapp/balootv), un fork de
+BalooTV para Windows y macOS es la versión de ordenador de [BalooTV](https://github.com/balootvapp/balootv), un fork de
 [NuvioTV](https://github.com/NuvioMedia/NuvioTV), y se reparte con la misma licencia,
-[GNU General Public License v3.0](LICENSE). Créditos y licencias de lo que lleva dentro, en [`NOTICE.md`](NOTICE.md).
+[GNU General Public License v3.0](LICENSE). El reproductor de macOS usa la libmpv y una adaptación del puente de vídeo
+de [NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop) (GPL-3.0). Créditos y licencias de lo que lleva dentro,
+en [`NOTICE.md`](NOTICE.md).
